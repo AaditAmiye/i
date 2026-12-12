@@ -1,0 +1,8 @@
+{
+  "name": "MacBook Pro with PROLED XDR Display - Apple (IN)",
+  "description": "Introducing MacBook Pro with PROLED XDR Display. Featuring a groundbreaking tandem OLED display with Touch, Dynamic Island, M5 Pro and M5 Max chips, and up to 24 hours of battery life.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
