@@ -17,18 +17,16 @@ export const HighlightsSection: React.FC<HighlightsSectionProps> = ({ onOpenFilm
 
   useEffect(() => {
     if (!isAutoPlaying) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => {
-        if (prev === HIGHLIGHT_SLIDES.length - 1) {
-          setIsAutoPlaying(false);
-          setHasCompletedCycle(true);
-          return prev;
-        }
-        return prev + 1;
-      });
+    const timer = window.setTimeout(() => {
+      if (activeIndex >= HIGHLIGHT_SLIDES.length - 1) {
+        setIsAutoPlaying(false);
+        setHasCompletedCycle(true);
+      } else {
+        setActiveIndex((prev) => Math.min(prev + 1, HIGHLIGHT_SLIDES.length - 1));
+      }
     }, 6500);
-    return () => window.clearInterval(timer);
-  }, [isAutoPlaying]);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, isAutoPlaying]);
 
   const handleSelectSlide = (index: number) => {
     setActiveIndex(index);

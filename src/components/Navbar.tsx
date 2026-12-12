@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronDown, Menu, Search, ShoppingBag, Trash2, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, ChevronDown, Menu, Search, ShoppingBag, Trash2, X } from 'lucide-react';
 import { GLOBAL_NAV_ITEMS } from '../data/macbookData';
 import { formatAppleInr, MacConfiguration } from '../utils/macbookLogic';
 
@@ -13,6 +13,7 @@ export interface BagItem {
 interface NavbarProps {
   bagItems: BagItem[];
   onRemoveBagItem: (id: string) => void;
+  onClearBag: () => void;
   onOpenBuyModal: () => void;
   onOpenCompareModal: () => void;
   onOpenSpecsModal: () => void;
@@ -37,6 +38,7 @@ export const AppleLogoSvg: React.FC<{ className?: string }> = ({ className = 'w-
 export const Navbar: React.FC<NavbarProps> = ({
   bagItems,
   onRemoveBagItem,
+  onClearBag,
   onOpenBuyModal,
   onOpenCompareModal,
   onOpenSpecsModal,
@@ -45,7 +47,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [localDropdownOpen, setLocalDropdownOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
+  const [checkoutComplete, setCheckoutComplete] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setBagOpen(false);
+        setMobileMenuOpen(false);
+        setLocalDropdownOpen(false);
+        setCheckoutComplete(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const filteredLinks = SEARCH_QUICK_LINKS.filter((item) =>
     item.label.toLowerCase().includes(searchQuery.trim().toLowerCase())
@@ -198,7 +215,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               </div>
 
-              {bagItems.length === 0 ? (
+              {checkoutComplete ? (
+                <div className="space-y-4 py-2">
+                  <div className="flex items-center gap-3 text-[#30d158]">
+                    <CheckCircle2 className="h-6 w-6 shrink-0" />
+                    <p className="text-[17px] font-semibold text-white">Order reserved for Apple Store India pickup or delivery.</p>
+                  </div>
+                  <p className="text-[14px] text-[#a1a1a6]">
+                    Your MacBook Pro with PROLED XDR Display configuration is confirmed with eligible ₹15000 instant cashback and 6-month No Cost EMI.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCheckoutComplete(false);
+                      setBagOpen(false);
+                    }}
+                    className="rounded-full bg-[#0071e3] px-5 py-2.5 text-[14px] font-medium text-white hover:bg-[#0077ed] transition-colors cursor-pointer"
+                  >
+                    Continue exploring
+                  </button>
+                </div>
+              ) : bagItems.length === 0 ? (
                 <div className="space-y-4">
                   <p className="text-[14px] text-[#86868b]">
                     Configure your MacBook Pro with PROLED XDR Display with No Cost EMI and ₹15000 instant cashback.
@@ -257,8 +294,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        setBagOpen(false);
-                        onOpenBuyModal();
+                        onClearBag();
+                        setCheckoutComplete(true);
                       }}
                       className="rounded-full bg-[#0071e3] px-6 py-2.5 text-[14px] font-medium text-white hover:bg-[#0077ed] transition-colors cursor-pointer"
                     >
@@ -302,7 +339,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-baseline gap-1.5 text-[18px] sm:text-[21px] font-semibold tracking-[-0.02em] text-white whitespace-nowrap shrink-0"
           >
             <span>MacBook Pro</span>
-            <span className="hidden xs:inline sm:inline text-[11px] sm:text-[12px] font-normal text-[#a1a1a6] tracking-normal">
+            <span className="hidden sm:inline text-[12px] font-normal text-[#a1a1a6] tracking-normal">
               PROLED XDR Display
             </span>
           </a>

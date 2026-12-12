@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import {
   APPLE_IMG,
@@ -19,6 +19,15 @@ export const DynamicIslandAndPerformance: React.FC = () => {
   const [modalChip, setModalChip] = useState<'m5-pro' | 'm5-max'>('m5-pro');
   const [modalSize, setModalSize] = useState<'14' | '16'>('14');
   const [modalWorkloadId, setModalWorkloadId] = useState('llm');
+
+  useEffect(() => {
+    if (!perfModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPerfModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [perfModalOpen]);
 
   const activeDiTab =
     DYNAMIC_ISLAND_TABS.find((t) => t.id === diTabId) ?? DYNAMIC_ISLAND_TABS[0];
@@ -275,6 +284,9 @@ export const DynamicIslandAndPerformance: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Explore M5 Pro and M5 Max performance benchmarks"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPerfModalOpen(false);
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
         >
           <div className="relative w-full max-w-[920px] max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#161617] border border-white/15 p-6 sm:p-10 text-[#f5f5f7] shadow-2xl">

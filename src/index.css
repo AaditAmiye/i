@@ -40,6 +40,10 @@
     font-family: var(--font-sf-display);
     text-wrap: balance;
   }
+
+  section[id], footer[id] {
+    scroll-margin-top: 64px;
+  }
 }
 
 /* Custom scrollbar hiding for Apple horizontal carousels */

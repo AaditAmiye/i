@@ -40,11 +40,16 @@ export default function App() {
     setBagItems((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleClearBag = () => {
+    setBagItems([]);
+  };
+
   return (
     <div className="min-h-screen bg-black text-[#f5f5f7]">
       <Navbar
         bagItems={bagItems}
         onRemoveBagItem={handleRemoveBagItem}
+        onClearBag={handleClearBag}
         onOpenBuyModal={() => setBuyModalOpen(true)}
         onOpenCompareModal={() => setCompareModalOpen(true)}
         onOpenSpecsModal={() => setSpecsModalOpen(true)}

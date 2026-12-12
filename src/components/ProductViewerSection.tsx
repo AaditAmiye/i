@@ -61,88 +61,173 @@ export const ProductViewerSection: React.FC<ProductViewerSectionProps> = ({
           aria-label="product viewer"
           className="relative overflow-hidden rounded-[28px] bg-[#0b0b0c] border border-white/10 min-h-[540px] sm:min-h-[640px] md:min-h-[700px] flex flex-col lg:flex-row"
         >
-          {/* Left Floating Chapter Selector Rail (Desktop) */}
+          {/* Left Floating Chapter Selector Rail (Desktop) & Horizontal Pills + Detail Card (Mobile) */}
           <div className="relative z-20 flex flex-col justify-center p-5 sm:p-8 lg:w-[370px] shrink-0 order-2 lg:order-1">
-            <div className="flex lg:flex-col gap-2.5 overflow-x-auto lg:overflow-visible no-scrollbar pb-1 lg:pb-0">
+            <div className="flex items-center lg:items-stretch lg:flex-col gap-2.5 overflow-x-auto lg:overflow-visible no-scrollbar pb-1 lg:pb-0">
               {PRODUCT_VIEWER_CHAPTERS.map((chapter) => {
                 const isOpen = selectedChapterId === chapter.id;
                 return (
                   <div key={chapter.id} className="shrink-0 lg:shrink">
-                    {!isOpen ? (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedChapterId(chapter.id)}
-                        aria-expanded={false}
-                        className="inline-flex items-center gap-2.5 rounded-full apple-glass-pill px-4 py-2.5 text-[14px] font-medium text-[#f5f5f7] border border-white/10 hover:bg-white/15 transition-colors whitespace-nowrap cursor-pointer"
+                    {/* Mobile pill button (always stays compact in horizontal strip) */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedChapterId(isOpen ? null : chapter.id)}
+                      aria-expanded={isOpen}
+                      className={`inline-flex lg:hidden items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                        isOpen
+                          ? 'bg-white text-[#1d1d1f] border-white'
+                          : 'apple-glass-pill text-[#f5f5f7] border-white/10 hover:bg-white/15'
+                      }`}
+                    >
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                          isOpen ? 'border-[#1d1d1f]/30' : 'border-white/40'
+                        }`}
                       >
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full border border-white/40">
-                          <Plus className="h-3 w-3" />
-                        </span>
-                        <span>{chapter.label}</span>
-                      </button>
-                    ) : (
-                      <div className="animate-apple-fade w-[300px] sm:w-[330px] lg:w-full rounded-[22px] apple-glass-pill p-5 border border-white/15 text-left">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-[15px] leading-[1.45] text-[#f5f5f7]">
-                            <strong className="font-semibold text-white">{chapter.title}</strong>{' '}
-                            <span className="text-[#c7c7cc]">
-                              {chapter.body}
-                              {chapter.isColorChapter && (
-                                <strong className="text-white font-semibold">
-                                  {' '}
-                                  {selectedColor === 'space-black' ? 'Space Black' : 'Silver'}.
-                                </strong>
-                              )}
-                            </span>
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedChapterId(null)}
-                            aria-label={`Close ${chapter.label} details`}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
+                        {isOpen ? <X className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                      </span>
+                      <span>{chapter.label}</span>
+                    </button>
 
-                        {chapter.isColorChapter && (
-                          <div className="mt-4 flex items-center gap-3 pt-3 border-t border-white/10">
+                    {/* Desktop inline pill or expanded card */}
+                    <div className="hidden lg:block">
+                      {!isOpen ? (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedChapterId(chapter.id)}
+                          aria-expanded={false}
+                          className="inline-flex items-center gap-2.5 rounded-full apple-glass-pill px-4 py-2.5 text-[14px] font-medium text-[#f5f5f7] border border-white/10 hover:bg-white/15 transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-white/40">
+                            <Plus className="h-3 w-3" />
+                          </span>
+                          <span>{chapter.label}</span>
+                        </button>
+                      ) : (
+                        <div className="animate-apple-fade w-full rounded-[22px] apple-glass-pill p-5 border border-white/15 text-left">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-[15px] leading-[1.45] text-[#f5f5f7]">
+                              <strong className="font-semibold text-white">{chapter.title}</strong>{' '}
+                              <span className="text-[#c7c7cc]">
+                                {chapter.body}
+                                {chapter.isColorChapter && (
+                                  <strong className="text-white font-semibold">
+                                    {' '}
+                                    {selectedColor === 'space-black' ? 'Space Black' : 'Silver'}.
+                                  </strong>
+                                )}
+                              </span>
+                            </p>
                             <button
                               type="button"
-                              onClick={() => setSelectedColor('space-black')}
-                              aria-label="Space Black"
-                              aria-pressed={selectedColor === 'space-black'}
-                              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
-                                selectedColor === 'space-black'
-                                  ? 'bg-white/20 text-white ring-2 ring-[#2997ff]'
-                                  : 'bg-white/5 text-[#a1a1a6] hover:text-white'
-                              }`}
+                              onClick={() => setSelectedChapterId(null)}
+                              aria-label={`Close ${chapter.label} details`}
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer"
                             >
-                              <span className="h-4 w-4 rounded-full bg-[#2e2c2f] border border-white/30" />
-                              Space Black
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedColor('silver')}
-                              aria-label="Silver"
-                              aria-pressed={selectedColor === 'silver'}
-                              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
-                                selectedColor === 'silver'
-                                  ? 'bg-white/20 text-white ring-2 ring-[#2997ff]'
-                                  : 'bg-white/5 text-[#a1a1a6] hover:text-white'
-                              }`}
-                            >
-                              <span className="h-4 w-4 rounded-full bg-[#e3e4e6] border border-black/20" />
-                              Silver
+                              <X className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                        )}
-                      </div>
-                    )}
+
+                          {chapter.isColorChapter && (
+                            <div className="mt-4 flex items-center gap-3 pt-3 border-t border-white/10">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedColor('space-black')}
+                                aria-label="Space Black"
+                                aria-pressed={selectedColor === 'space-black'}
+                                className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
+                                  selectedColor === 'space-black'
+                                    ? 'bg-white/20 text-white ring-2 ring-[#2997ff]'
+                                    : 'bg-white/5 text-[#a1a1a6] hover:text-white'
+                                }`}
+                              >
+                                <span className="h-4 w-4 rounded-full bg-[#2e2c2f] border border-white/30" />
+                                Space Black
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedColor('silver')}
+                                aria-label="Silver"
+                                aria-pressed={selectedColor === 'silver'}
+                                className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
+                                  selectedColor === 'silver'
+                                    ? 'bg-white/20 text-white ring-2 ring-[#2997ff]'
+                                    : 'bg-white/5 text-[#a1a1a6] hover:text-white'
+                                }`}
+                              >
+                                <span className="h-4 w-4 rounded-full bg-[#e3e4e6] border border-black/20" />
+                                Silver
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
+
+            {/* Mobile Expanded Chapter Card (full-width below pills, zero clipping) */}
+            {activeChapter && (
+              <div className="lg:hidden animate-apple-fade mt-4 w-full rounded-[22px] apple-glass-pill p-5 border border-white/15 text-left">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[15px] leading-[1.45] text-[#f5f5f7]">
+                    <strong className="font-semibold text-white">{activeChapter.title}</strong>{' '}
+                    <span className="text-[#c7c7cc]">
+                      {activeChapter.body}
+                      {activeChapter.isColorChapter && (
+                        <strong className="text-white font-semibold">
+                          {' '}
+                          {selectedColor === 'space-black' ? 'Space Black' : 'Silver'}.
+                        </strong>
+                      )}
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedChapterId(null)}
+                    aria-label={`Close ${activeChapter.label} details`}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {activeChapter.isColorChapter && (
+                  <div className="mt-4 flex items-center gap-3 pt-3 border-t border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedColor('space-black')}
+                      aria-label="Space Black"
+                      aria-pressed={selectedColor === 'space-black'}
+                      className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
+                        selectedColor === 'space-black'
+                          ? 'bg-white/20 text-white ring-2 ring-[#2997ff]'
+                          : 'bg-white/5 text-[#a1a1a6] hover:text-white'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-[#2e2c2f] border border-white/30" />
+                      Space Black
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedColor('silver')}
+                      aria-label="Silver"
+                      aria-pressed={selectedColor === 'silver'}
+                      className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
+                        selectedColor === 'silver'
+                          ? 'bg-white/20 text-white ring-2 ring-[#2997ff]'
+                          : 'bg-white/5 text-[#a1a1a6] hover:text-white'
+                      }`}
+                    >
+                      <span className="h-4 w-4 rounded-full bg-[#e3e4e6] border border-black/20" />
+                      Silver
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Up/Down Chapter Controls when a chapter is open */}
             {activeChapter && (

@@ -19,6 +19,15 @@ export const Reveal: React.FC<RevealProps> = ({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -28,7 +37,7 @@ export const Reveal: React.FC<RevealProps> = ({
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.01, rootMargin: '0px 0px 40px 0px' }
     );
     observer.observe(el);
     return () => observer.disconnect();

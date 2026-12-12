@@ -31,20 +31,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBuyModal }) => {
       </div>
 
       {/* Main Cinematic Hero Stage */}
-      <div className="relative mx-auto flex flex-col items-center justify-between pt-12 sm:pt-16 md:pt-20 pb-10 sm:pb-14 min-h-[calc(100svh-136px)] max-w-[1440px]">
+      <div className="relative mx-auto flex flex-col items-center justify-between pt-8 sm:pt-10 md:pt-12 pb-8 sm:pb-10 min-h-[calc(100svh-136px)] max-w-[1440px]">
         {/* Hero Copy Lockup */}
         <div className="animate-apple-fade relative z-20 flex flex-col items-center text-center px-5 max-w-[820px]">
-          <h1 className="text-[19px] sm:text-[24px] md:text-[28px] font-semibold tracking-[-0.015em] text-[#f5f5f7]">
+          <h1 className="text-[19px] sm:text-[24px] md:text-[26px] font-semibold tracking-[-0.015em] text-[#f5f5f7]">
             MacBook Pro with PROLED XDR Display
           </h1>
-          <p className="mt-2 sm:mt-3 text-[44px] sm:text-[64px] md:text-[80px] leading-[1.04] font-semibold tracking-[-0.03em] text-gradient-proled">
+          <p className="mt-1.5 sm:mt-2 text-[44px] sm:text-[60px] md:text-[72px] leading-[1.04] font-semibold tracking-[-0.03em] text-gradient-proled">
             A screen come true.
           </p>
         </div>
 
         {/* Full-Width Hero Video / Endframe Showcase */}
-        <div className="relative w-full max-w-[1360px] mx-auto -mt-2 sm:-mt-4 md:-mt-6 px-2 sm:px-6 flex items-center justify-center">
-          <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[620px] overflow-hidden rounded-none sm:rounded-2xl">
+        <div className="relative w-full max-w-[1280px] mx-auto -mt-1 sm:-mt-2 px-2 sm:px-6 flex items-center justify-center">
+          <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[430px] sm:max-h-[460px] xl:max-h-[500px] overflow-hidden rounded-none sm:rounded-2xl">
             <AppleVideo
               src={`${APPLE_MEDIA_A}/welcome/large.mp4`}
               mobileSrc={`${APPLE_MEDIA_A}/welcome/small.mp4`}
@@ -55,12 +55,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenBuyModal }) => {
               showControls
             />
             {/* Subtle edge blend into pure black */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black via-black/40 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black via-black/40 to-transparent" />
           </div>
         </div>
 
         {/* Bottom Pricing & Primary CTA Lockup */}
-        <div className="animate-apple-fade relative z-20 mt-4 sm:mt-2 flex flex-col items-center text-center px-5">
+        <div className="animate-apple-fade relative z-20 mt-3 sm:mt-2 flex flex-col items-center text-center px-5">
           <button
             type="button"
             onClick={onOpenBuyModal}

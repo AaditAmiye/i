@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, HelpCircle, Plus, X } from 'lucide-react';
 import {
   APPLE_IMG,
@@ -24,6 +24,15 @@ export const UpgraderAndLightSections: React.FC<UpgraderAndLightSectionsProps> =
   const [showUpgradeHelp, setShowUpgradeHelp] = useState(false);
   const [activeIncentive, setActiveIncentive] = useState<IncentiveCard | null>(null);
   const incentiveScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!activeIncentive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveIncentive(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeIncentive]);
 
   const currentUpgrader = UPGRADER_OPTIONS[upgradeFrom];
 
@@ -596,6 +605,9 @@ export const UpgraderAndLightSections: React.FC<UpgraderAndLightSectionsProps> =
           role="dialog"
           aria-modal="true"
           aria-label={activeIncentive.eyebrow}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveIncentive(null);
+          }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-md p-4"
         >
           <div className="relative w-full max-w-[620px] rounded-[28px] bg-white text-[#1d1d1f] p-7 sm:p-10 shadow-2xl max-h-[90vh] overflow-y-auto">

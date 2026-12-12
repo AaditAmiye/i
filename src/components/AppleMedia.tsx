@@ -39,6 +39,7 @@ export const AppleImage: React.FC<AppleImageProps> = ({
       src={src}
       alt={alt}
       loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
@@ -75,12 +76,15 @@ export const AppleVideo: React.FC<AppleVideoProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasEnded, setHasEnded] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(max-width: 767px)').matches;
+  });
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia('(max-width: 767px)');
     const update = () => setIsMobile(mq.matches);
-    update();
     mq.addEventListener('change', update);
     return () => mq.removeEventListener('change', update);
   }, []);
@@ -107,10 +111,10 @@ export const AppleVideo: React.FC<AppleVideoProps> = ({
         entries.forEach((entry) => {
           if (entry.isIntersecting && active) {
             if (!hasEnded) {
-              video
-                .play()
-                .then(() => setIsPlaying(true))
-                .catch(() => setIsPlaying(false));
+              const p = video.play();
+              if (p && typeof p.then === 'function') {
+                p.then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+              }
             }
           } else {
             video.pause();
@@ -118,7 +122,7 @@ export const AppleVideo: React.FC<AppleVideoProps> = ({
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.15 }
     );
 
     observer.observe(video);

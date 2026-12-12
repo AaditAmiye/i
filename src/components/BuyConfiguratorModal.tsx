@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { APPLE_IMG, APPLE_MEDIA_A } from '../data/macbookData';
 import {
@@ -15,6 +15,17 @@ import {
   ScreenSize,
 } from '../utils/macbookLogic';
 import { AppleImage, AppleVideo } from './AppleMedia';
+
+function useEscapeClose(open: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+}
 
 interface BuyConfiguratorModalProps {
   open: boolean;
@@ -34,6 +45,17 @@ export const BuyConfiguratorModal: React.FC<BuyConfiguratorModalProps> = ({
   const [memoryGb, setMemoryGb] = useState<number>(24);
   const [storageTb, setStorageTb] = useState<number>(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEscapeClose(open, onClose);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
 
   if (!open) return null;
 
@@ -52,9 +74,10 @@ export const BuyConfiguratorModal: React.FC<BuyConfiguratorModalProps> = ({
       : `${APPLE_IMG}/product-viewer/pv_colors_silver__e9u5y7p26te2_large.jpg`;
 
   const handleAdd = () => {
+    if (addedFeedback) return;
     onAddToBag(config, breakdown.mrpInr, breakdown.monthlyEmi6MoInr);
     setAddedFeedback(true);
-    window.setTimeout(() => {
+    closeTimerRef.current = window.setTimeout(() => {
       setAddedFeedback(false);
       onClose();
     }, 850);
@@ -65,6 +88,9 @@ export const BuyConfiguratorModal: React.FC<BuyConfiguratorModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Configure MacBook Pro with PROLED XDR Display"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
     >
       <div className="relative w-full max-w-[960px] max-h-[92vh] overflow-y-auto rounded-[28px] bg-[#161617] border border-white/15 text-[#f5f5f7] shadow-2xl">
@@ -273,8 +299,9 @@ export const BuyConfiguratorModal: React.FC<BuyConfiguratorModalProps> = ({
 
             <button
               type="button"
+              disabled={addedFeedback}
               onClick={handleAdd}
-              className="w-full rounded-full bg-[#0071e3] hover:bg-[#0077ed] py-3.5 text-[16px] font-medium text-white transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full rounded-full bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-80 py-3.5 text-[16px] font-medium text-white transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               {addedFeedback ? (
                 <>
@@ -298,6 +325,7 @@ export const CompareModelsModal: React.FC<{ open: boolean; onClose: () => void; 
   onClose,
   onBuy,
 }) => {
+  useEscapeClose(open, onClose);
   if (!open) return null;
 
   return (
@@ -305,6 +333,9 @@ export const CompareModelsModal: React.FC<{ open: boolean; onClose: () => void; 
       role="dialog"
       aria-modal="true"
       aria-label="Compare MacBook Pro models"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
     >
       <div className="relative w-full max-w-[880px] max-h-[90vh] overflow-y-auto rounded-[28px] bg-[#161617] border border-white/15 p-6 sm:p-10 text-[#f5f5f7] shadow-2xl">
@@ -392,12 +423,16 @@ export const CompareModelsModal: React.FC<{ open: boolean; onClose: () => void; 
 
 /* WATCH THE FILM MODAL */
 export const FilmModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+  useEscapeClose(open, onClose);
   if (!open) return null;
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="MacBook Pro with PROLED XDR Display Product Film"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-lg p-4"
     >
       <div className="relative w-full max-w-[1040px] rounded-[24px] overflow-hidden bg-black border border-white/15 shadow-2xl">
@@ -430,6 +465,7 @@ export const FilmModal: React.FC<{ open: boolean; onClose: () => void }> = ({ op
 
 /* TECH SPECS MODAL */
 export const TechSpecsModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+  useEscapeClose(open, onClose);
   if (!open) return null;
   const specs = [
     ['Display', '14.2″ or 16.3″ PROLED XDR tandem OLED with integrated Multi-Touch, 2,000 nits peak HDR & SDR, 1,00,00,000:1 contrast, P3 + Adobe RGB, ProMotion 10–120Hz, optional Nano-texture glass'],
@@ -446,6 +482,9 @@ export const TechSpecsModal: React.FC<{ open: boolean; onClose: () => void }> = 
       role="dialog"
       aria-modal="true"
       aria-label="MacBook Pro with PROLED XDR Display Tech Specs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto"
     >
       <div className="relative w-full max-w-[780px] max-h-[88vh] overflow-y-auto rounded-[28px] bg-[#161617] border border-white/15 p-6 sm:p-10 text-[#f5f5f7] shadow-2xl">
